@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animasi Model Klasifikasi Bencana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout idea: one wide animation stage, caption and formula underneath, comparison table last */
+  --bg:#F5F7F9;--surface:#fff;--ink:#14212E;--mute:#566474;--line:#D5DBE1;--accent:#185FA5;--accent-bg:#E6F1FB;
+  --serif:"Source Serif 4",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;
+  --teal-f:#E1F5EE;--teal-l:#0F6E56;--teal-t:#085041;--teal-b:#1D9E75;
+  --coral-f:#FAECE7;--coral-l:#993C1D;--coral-t:#712B13;--coral-b:#D85A30;
+  --purple-f:#EEEDFE;--purple-l:#534AB7;--purple-t:#3C3489;--purple-b:#7F77DD;
+  --amber-f:#FAEEDA;--amber-l:#854F0B;--amber-t:#633806;--amber-b:#EF9F27;
+  --gray-f:#EEF1F4;--gray-l:#8A96A3;--gray-t:#25313D;--gray-b:#B8C1CA;
+  --red-f:#FCEBEB;--red-l:#A32D2D;--red-t:#791F1F;--red-b:#E24B4A;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0E1620;--surface:#152130;--ink:#E6ECF2;--mute:#9AA9B8;--line:#2A394A;--accent:#6DB1F0;--accent-bg:#1B3350;
+  --teal-f:#0F2F2A;--teal-l:#3FB58E;--teal-t:#9FE1CB;--teal-b:#2BAE84;
+  --coral-f:#3A211A;--coral-l:#E08560;--coral-t:#F5C4B3;--coral-b:#D85A30;
+  --purple-f:#25224A;--purple-l:#9A93E8;--purple-t:#CECBF6;--purple-b:#7F77DD;
+  --amber-f:#3A2A10;--amber-l:#E3A545;--amber-t:#FAC775;--amber-b:#EF9F27;
+  --gray-f:#1D2B3B;--gray-l:#5B6B7C;--gray-t:#D5DCE3;--gray-b:#5E6E80;
+  --red-f:#3A1A1A;--red-l:#E57373;--red-t:#F7C1C1;--red-b:#E24B4A;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0E1620;--surface:#152130;--ink:#E6ECF2;--mute:#9AA9B8;--line:#2A394A;--accent:#6DB1F0;--accent-bg:#1B3350;
+  --teal-f:#0F2F2A;--teal-l:#3FB58E;--teal-t:#9FE1CB;--teal-b:#2BAE84;
+  --coral-f:#3A211A;--coral-l:#E08560;--coral-t:#F5C4B3;--coral-b:#D85A30;
+  --purple-f:#25224A;--purple-l:#9A93E8;--purple-t:#CECBF6;--purple-b:#7F77DD;
+  --amber-f:#3A2A10;--amber-l:#E3A545;--amber-t:#FAC775;--amber-b:#EF9F27;
+  --gray-f:#1D2B3B;--gray-l:#5B6B7C;--gray-t:#D5DCE3;--gray-b:#5E6E80;
+  --red-f:#3A1A1A;--red-l:#E57373;--red-t:#F7C1C1;--red-b:#E24B4A;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans)}
+@media (prefers-reduced-motion:reduce){html:not([data-motion="on"]) *,html:not([data-motion="on"]) *::before,html:not([data-motion="on"]) *::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:32px 16px 56px;display:flex;flex-direction:column;gap:24px}
+.eyebrow{font-size:13px;color:var(--mute);margin:0}
+h1{font:600 clamp(26px,4.6vw,38px)/1.15 var(--serif);margin:4px 0 8px;text-wrap:balance}
+.lede{margin:0;max-width:65ch;color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:500 14px var(--sans);padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-selected="true"]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+button:focus-visible,.dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.prog{height:3px;background:var(--line)}
+.prog i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+.prog i.run{animation:pg var(--dur,6.5s) linear forwards}
+@keyframes pg{to{transform:scaleX(1)}}
+svg#stage{display:block;width:100%;height:auto;padding:8px 8px 0}
+.cap{padding:8px 20px 4px;min-height:132px}
+.step{font-size:13px;color:var(--mute);margin:0}
+.cap h2{font:600 22px/1.25 var(--serif);margin:2px 0 4px}
+.cap p.d{margin:0;max-width:65ch}
+.formula{display:inline-block;margin:10px 0 0;padding:4px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font:500 14px var(--sans);font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;gap:8px;padding:8px 20px 16px;flex-wrap:wrap}
+.btn{font:500 14px var(--sans);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.dots{margin-left:auto;display:flex;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);border:0;padding:0;cursor:pointer}
+.dot[aria-current="true"]{background:var(--accent)}
+.motion{display:none;font-size:14px;color:var(--mute);align-items:center;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){html:not([data-motion="on"]) .motion{display:flex}}
+h3{font:600 20px var(--serif);margin:0 0 8px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:500;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+/* svg */
+svg .t{font:500 13px var(--sans);fill:var(--ink)}
+svg .th{font:600 13px var(--sans);fill:var(--ink)}
+svg .ts{font:400 12px var(--sans);fill:var(--mute)}
+svg .box rect{fill:var(--surface);stroke:var(--line)}
+.fi{animation:fi .6s var(--d,0s) both}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+.gr{transform-box:fill-box;transform-origin:50% 100%;animation:gr .9s var(--d,0s) cubic-bezier(.2,.8,.2,1) both}
+@keyframes gr{from{transform:scaleY(0)}}
+.grx{transform-box:fill-box;transform-origin:0 50%;animation:grx .9s var(--d,0s) cubic-bezier(.2,.8,.2,1) both}
+.grl{transform-box:fill-box;transform-origin:100% 50%;animation:grx .9s var(--d,0s) cubic-bezier(.2,.8,.2,1) both}
+@keyframes grx{from{transform:scaleX(0)}}
+.draw{stroke-dasharray:1;animation:dr .9s var(--d,0s) ease-out both}
+@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.mv{animation:mv 1.6s var(--d,0s) cubic-bezier(.3,.7,.2,1) both}
+@keyframes mv{from{transform:translate(var(--dx),var(--dy))}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pl 1.8s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.28)}}
+.up{animation:up 2.6s var(--d,0s) linear infinite}
+@keyframes up{0%{transform:translateY(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(var(--up));opacity:0}}
+.fo{animation:fo .8s var(--d,0s) ease-in both}
+@keyframes fo{to{opacity:0;transform:scale(.7)}}
+.fo>*{transform-box:fill-box;transform-origin:center}
+.hover{animation:hv 2.2s ease-in-out infinite}
+@keyframes hv{50%{transform:translateY(-4px)}}
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Proposal Tugas Akhir · Eldhien Anggi Dermawan Rambe</p>
+    <h1>Cara kerja tiga model klasifikasi teks bencana</h1>
+    <p class="lede">TF-IDF + SVM, TF-IDF + Multinomial Naïve Bayes, dan IndoBERT membaca teks dengan cara yang berbeda. Pilih model, lalu ikuti langkahnya satu per satu.</p>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs" aria-label="Pilih model"></div>
+
+  <section class="stage" aria-live="polite">
+    <div class="prog"><i id="prog"></i></div>
+    <svg id="stage" viewBox="0 0 680 290" role="img" aria-label="Animasi cara kerja model"></svg>
+    <div class="cap">
+      <p class="step" id="stp"></p>
+      <h2 id="ct"></h2>
+      <p class="d" id="cd"></p>
+      <span class="formula" id="cf"></span>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="prev">‹ Sebelumnya</button>
+      <button class="btn" id="next">Berikutnya ›</button>
+      <button class="btn" id="play">Jeda</button>
+      <button class="btn" id="replay">Ulangi animasi</button>
+      <span class="dots" id="dots"></span>
+    </div>
+    <div class="ctl motion" style="padding-top:0"><span>Pengaturan perangkat Anda meminta gerakan dikurangi, jadi animasi dimatikan.</span><button class="btn" id="mo">Nyalakan animasi</button></div>
+  </section>
+
+  <section>
+    <h3>Perbandingan ketiga model</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Aspek</th><th>TF-IDF + SVM</th><th>TF-IDF + MNB</th><th>IndoBERT</th></tr></thead>
+      <tbody>
+        <tr><td>Representasi teks</td><td>Vektor bobot kata, tanpa urutan</td><td>Vektor bobot kata, tanpa urutan</td><td>Representasi kontekstual dari urutan kata</td></tr>
+        <tr><td>Prinsip kerja</td><td>Hyperplane dengan margin terbesar</td><td>Peluang kata per kelas (teorema Bayes)</td><td>Fine-tuning model bahasa pralatih</td></tr>
+        <tr><td>Komputasi</td><td>Rendah (CPU)</td><td>Sangat rendah (CPU)</td><td>Tinggi (GPU)</td></tr>
+        <tr><td>Kelebihan</td><td>Kuat untuk teks berdimensi tinggi; bobot bisa ditafsirkan</td><td>Sederhana, cepat, stabil pada data sedikit</td><td>Memahami konteks dan makna kata</td></tr>
+        <tr><td>Keterbatasan</td><td>Tidak memahami urutan dan konteks</td><td>Asumsi independensi antarkata</td><td>Lebih lambat, sulit ditafsirkan</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Sumber: Tabel 2.4 pada proposal. Grafik batang di langkah terakhir Skenario B adalah ilustrasi hipotesis, bukan hasil eksperimen.</p>
+  </section>
+</main>
+
+<script>
+const COLORS=['teal','coral','purple','amber','gray','red'];
+document.head.insertAdjacentHTML('beforeend','<style>'+COLORS.map(c=>`.c-${c} rect,.c-${c} circle{fill:var(--${c}-f);stroke:var(--${c}-l);stroke-width:.8}.c-${c} .t,.c-${c} .th{fill:var(--${c}-t)}.c-${c} .ts{fill:var(--${c}-t)}.b-${c}{fill:var(--${c}-b);stroke:var(--${c}-l);stroke-width:.7}.p-${c}{fill:var(--${c}-b);stroke:var(--${c}-l);stroke-width:.7}`).join('')+'</style>');
+
+const DEFS='<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
+const T=(x,y,t,k='ts',a='middle')=>`<text class="${k}" x="${x}" y="${y}" text-anchor="${a}" dominant-baseline="central">${t}</text>`;
+const FI=(d,s)=>`<g class="fi" style="--d:${d}ms">${s}</g>`;
+const BOX=(x,y,w,h,c,txt,d=0,k='th')=>FI(d,`<g class="c-${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/><text class="${k}" x="${x+w/2}" y="${y+h/2}" text-anchor="middle" dominant-baseline="central">${txt}</text></g>`);
+const LN=(x1,y1,x2,y2,d,o={})=>`<line class="draw" pathLength="1" style="--d:${d}ms" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.s||'var(--mute)'}" stroke-width="${o.w||1.2}" stroke-linecap="round"${o.op?` stroke-opacity="${o.op}"`:''}${o.arrow?' marker-end="url(#arrow)"':''}/>`;
+const BAR=(c,x,y,w,h,d,cls='gr',rx=4)=>`<rect class="b-${c} ${cls}" style="--d:${d}ms" x="${x}" y="${y}" width="${w}" height="${Math.max(h,3)}" rx="${rx}"/>`;
+const PT=(c,x,y,r,d)=>FI(d,`<circle class="p-${c}" cx="${x}" cy="${y}" r="${r}"/>`);
+const num=v=>String(v).replace('.',',');
+function row(list,y,o={}){const w=o.w||78,g=o.g||8,x0=o.x0||43,h=o.h||36;return list.map((s,i)=>s===null?'':BOX(x0+i*(w+g),y,w,h,(o.cls&&o.cls[i])||'gray',s,(o.d||0)+i*110)).join('')}
+const tk=['tanggul','jebol','air','naik','rendam','rumah'],o6={w:90,g:10,x0:45},cx6=i=>45+i*100+45,cx7=i=>82+86*i,t7=['[CLS]',...tk];
+
+function sTokens(){return BOX(45,40,590,40,'gray','“Tanggul jebol, air naik merendam rumah.”',0,'t')+FI(500,LN(340,84,340,122,0,{arrow:1}))+row(tk,128,{...o6,d:800})+FI(1700,T(340,200,'imbuhan dilepas (merendam menjadi rendam), kata sambung dibuang'))}
+function sTfidf(){const w=[.9,.8,.3,.4,.85,.35];let s=row(tk,14,{...o6,h:34});w.forEach((v,i)=>{const h=v*150,y=246-h;s+=BAR(v>.6?'purple':'gray',cx6(i)-22,y,44,h,400+i*150)+FI(900+i*150,T(cx6(i),y-10,num(v)))});return s+`<line x1="40" y1="246" x2="640" y2="246" stroke="var(--line)"/>`+FI(1600,T(340,268,'bobot TF-IDF tiap kata: satu dokumen menjadi satu vektor angka'))}
+function sScatter(){const teal=[[120,60],[180,50],[150,170],[230,150],[110,120],[200,210],[288,120]],coral=[[470,60],[520,110],[560,70],[500,190],[440,150],[580,160],[530,225],[460,225],[391,190]];
+let s=`<rect x="40" y="16" width="600" height="246" rx="8" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>`+T(60,34,'banjir','ts','start')+T(620,34,'bukan banjir','ts','end');
+teal.forEach((p,i)=>s+=PT('teal',p[0],p[1],7,i*70));coral.forEach((p,i)=>s+=PT('coral',p[0],p[1],7,300+i*70));
+s+=FI(1000,`<line x1="295" y1="16" x2="275" y2="262" stroke="var(--mute)" stroke-dasharray="5 4"/><line x1="405" y1="16" x2="385" y2="262" stroke="var(--mute)" stroke-dasharray="5 4"/>`)+LN(350,16,330,262,1200,{s:'var(--ink)',w:2});
+s+=FI(1900,`<circle class="pulse" cx="288" cy="120" r="12" fill="none" stroke="var(--ink)" stroke-width="1.2"/><circle class="pulse" cx="391" cy="190" r="12" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`);
+s+=`<g class="mv" style="--d:2600ms;--dx:95px;--dy:-65px"><circle class="p-amber" cx="245" cy="85" r="9" stroke-width="1.4"/></g>`+FI(4200,T(245,62,'dokumen baru','th'));
+return s+T(200,278,'garis tengah = hyperplane')+T(470,278,'lingkaran = support vector')}
+function sOvr(){const rows=[['banjir vs lainnya',1.8,'teal'],['gempa vs lainnya',-.9,'gray'],['longsor vs lainnya',-1.2,'gray']];let s=T(340,22,'skor tiap SVM untuk dokumen baru')+`<line x1="400" y1="40" x2="400" y2="205" stroke="var(--line)"/>`;
+rows.forEach((r,i)=>{const y=70+i*55,w=Math.abs(r[1])*70,l=(r[1]>0?'+':'−')+num(Math.abs(r[1]));s+=FI(i*300,T(40,y,r[0],'t','start'));
+if(r[1]>0)s+=BAR(r[2],400,y-14,w,28,i*300+200,'grx')+FI(i*300+900,T(400+w+8,y,l,'th','start'));else s+=BAR(r[2],400-w,y-14,w,28,i*300+200,'grl')+FI(i*300+900,T(400-w-8,y,l,'th','end'))});
+return s+BOX(210,228,260,40,'teal','Prediksi: banjir',1700)}
+function sTable(){const cols=[['banjir','teal',150],['gempa bumi','coral',310],['tanah longsor','purple',470]],v=[[.9,.05,.35],[.8,.03,.1],[.6,.1,.15],[.5,.12,.1],[.9,.02,.08],[.5,.4,.45]];let s='';
+cols.forEach(c=>s+=T(c[2]+65,22,c[0],'th'));tk.forEach((t,i)=>{const y=54+i*38;s+=FI(i*120,T(40,y,t,'t','start'));cols.forEach((c,j)=>s+=BAR(c[1],c[2],y-8,Math.max(3,v[i][j]*130),16,i*120+j*80,'grx',3))});
+return s+FI(1500,T(340,282,'panjang bar = seberapa sering kata muncul di dokumen kelas itu'))}
+function sSum(){let s=T(340,26,'skor = log P(kelas) + Σ log P(kata | kelas)','t');[['banjir',.9,'teal'],['gempa bumi',.22,'gray'],['tanah longsor',.31,'gray']].forEach((x,i)=>{const y=90+i*60;s+=FI(i*250,T(40,y,x[0],'t','start'))+BAR(x[2],170,y-15,x[1]*420,30,i*250+200,'grx')});
+return s+FI(1400,T(170+.9*420+8,90,'tertinggi','th','start'))+FI(1700,T(340,262,'kelas dengan skor terbesar menjadi prediksi: banjir'))}
+function sSmooth(){return T(340,26,'kata “tebing” belum pernah muncul di dokumen kelas banjir','t')+FI(300,T(40,90,'Tanpa penghalus','t','start')+`<rect x="240" y="76" width="360" height="28" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>`)+BAR('red',240,76,5,28,500,'grx',2)+FI(1000,T(256,90,'P = 0, seluruh skor dokumen ikut menjadi 0','ts','start'))
++FI(1500,T(40,160,'Dengan α','t','start')+`<rect x="240" y="146" width="360" height="28" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>`)+BAR('amber',240,146,46,28,1700,'grx',4)+FI(2500,T(296,160,'P kecil, tetapi tidak nol','ts','start'))+BOX(150,214,380,40,'teal','Prediksi tetap bisa dihitung: banjir',3000)}
+function sBTok(){return row(t7,110,{cls:['amber']})+FI(900,T(82,72,'token khusus'))+FI(900,LN(82,84,82,106,0,{arrow:1}))+FI(1500,T(340,180,'teks bersih tetap utuh dan berurutan (tanpa stemming)'))}
+function sBAtt(){const wt=[.5,3.5,2,1.5,3,4,1];let s=BOX(40,36,600,30,'purple','Layer 1: self-attention',0,'ts')+row(t7,196,{cls:t7.map((_,i)=>i===3?'amber':'gray')});
+wt.forEach((w,i)=>s+=LN(cx7(3),196,cx7(i),66,900+i*180,{s:'var(--amber-b)',w:w*1.4,op:(.25+w*.18).toFixed(2)}));
+return s+FI(2300,T(340,262,'kata “air” memberi perhatian terbesar pada rendam, tanggul, dan naik'))}
+function sBStack(){let s=BOX(43,6,78,28,'amber','h[CLS]',2600);[['Layer 12',56],['…',100],['Layer 1',144]].forEach((l,i)=>{s+=FI(200+i*250,`<g class="c-purple"><rect x="40" y="${l[1]}" width="600" height="32" rx="6"/><text class="ts" x="628" y="${l[1]+16}" text-anchor="end" dominant-baseline="central">${l[0]}</text></g>`)});
+t7.forEach((_,i)=>{if(i>0)s+=FI(100,`<line x1="${cx7(i)}" y1="196" x2="${cx7(i)}" y2="68" stroke="var(--line)"/>`)});
+s+=LN(82,196,82,34,1300,{s:'var(--amber-b)',w:3})+row(t7,196,{cls:['amber']});
+t7.forEach((_,i)=>{const col=i===0?'var(--amber-b)':'var(--purple-b)';s+=`<circle class="up" style="--d:${1500+i*260}ms;--up:-150px" cx="${cx7(i)}" cy="190" r="3.5" fill="${col}"/>`});
+return s+FI(2700,T(340,262,'seluruh kata diproses bersamaan; [CLS] merangkum makna kalimat'))}
+function sBHead(){let s=BOX(40,115,90,40,'amber','h[CLS]',0)+FI(400,LN(130,135,170,135,0,{arrow:1}))+BOX(170,105,140,60,'purple','Linear + softmax',600);
+[['banjir',.86,'teal'],['gempa bumi',.09,'gray'],['tanah longsor',.05,'gray']].forEach((x,i)=>{const y=70+i*65;s+=FI(1100+i*150,LN(312,135,392,y,0,{arrow:1}))+FI(1300+i*150,T(398,y,x[0],'t','start'))+BAR(x[2],510,y-13,Math.max(4,x[1]*100),26,1500+i*150,'grx')+FI(2200,T(510+x[1]*100+8,y,num(x[1]),'th','start'))});return s}
+const c7=['hujan','deras','tebing','runtuh','longsor','menutup','jalan'];
+function sCTok(){return row(c7,110,{cls:['gray','gray','gray','gray','coral']})+FI(900,T(cx7(4),72,'nama bencana'))+FI(900,LN(cx7(4),82,cx7(4),106,0,{arrow:1}))+FI(1500,T(340,180,'label jenis bencana berasal dari kata kunci yang ikut tertulis di teks'))}
+function sCRemove(){let s=row(c7.map((t,i)=>i===4?null:t),110,{cls:['teal','teal','teal','teal','gray','gray','gray'],d:0});
+s+=`<g class="fo" style="--d:700ms"><g class="c-coral"><rect x="${43+4*86}" y="110" width="78" height="36" rx="7"/><text class="th" x="${cx7(4)}" y="128" text-anchor="middle" dominant-baseline="central">longsor</text></g></g>`;
+s+=FI(1400,`<rect x="${43+4*86}" y="110" width="78" height="36" rx="7" fill="none" stroke="var(--mute)" stroke-dasharray="4 4"/>`+T(cx7(4),128,'[dihapus]'));
+return s+LN(43,160,379,160,1800,{s:'var(--teal-b)',w:2.5})+FI(2400,T(211,182,'penanda implisit tetap ada: hujan deras, tebing runtuh','th'))+FI(3000,T(340,236,'model harus memakai konteks, bukan hanya menghafal kata kunci'))}
+function sCChart(){let s=`<rect x="44" y="14" width="14" height="14" rx="3" class="b-teal"/>`+T(64,21,'A: teks utuh','ts','start')+`<rect x="170" y="14" width="14" height="14" rx="3" class="b-amber"/>`+T(190,21,'B: nama bencana dihapus','ts','start')+T(636,21,'ilustrasi hipotesis, bukan hasil sebenarnya','ts','end');
+[['TF-IDF + SVM',150,.95,.65],['TF-IDF + MNB',340,.94,.6],['IndoBERT',530,.96,.85]].forEach((x,i)=>{s+=BAR('teal',x[1]-52,232-x[2]*170,46,x[2]*170,i*200)+BAR('amber',x[1]+6,232-x[3]*170,46,x[3]*170,1300+i*250)+T(x[1],254,x[0],'t')});
+return s+`<line x1="40" y1="232" x2="640" y2="232" stroke="var(--line)"/>`+FI(2400,T(340,276,'dugaan: model yang paham konteks turun paling sedikit','th'))}
+
+const M={
+svm:{n:'TF-IDF + SVM',s:[
+['Teks dipecah jadi token','Setelah pra-pemrosesan, kalimat menjadi daftar kata.',null,sTokens],
+['TF-IDF memberi bobot','Kata khas (tanggul, jebol, rendam) berbobot tinggi. Kata umum (air, rumah) berbobot rendah.','w = (1 + log f) × idf',sTfidf],
+['SVM mencari garis pemisah','Tiap dokumen adalah satu titik. SVM memilih garis dengan margin terlebar. Titik yang menyentuh margin disebut support vector, lalu dokumen baru jatuh di salah satu sisi.','f(x) = sign(wᵀx + b)',sScatter],
+['One-vs-rest memilih kelas','Satu SVM per kelas menilai dokumen baru. Skor tertinggi menang.','ŷ = argmax (w_kᵀx + b_k)',sOvr]]},
+mnb:{n:'TF-IDF + MNB',s:[
+['Teks dipecah jadi token','Sama seperti SVM: kalimat menjadi daftar kata.',null,sTokens],
+['TF-IDF memberi bobot','Bobot ini dipakai sebagai pengganti hitungan kemunculan kata.','w = (1 + log f) × idf',sTfidf],
+['Peluang kata per kelas','Dari data latih, model mencatat seberapa sering tiap kata muncul di dokumen banjir, gempa, dan longsor.','P(t | c) = (N_ct + α) / (Σ N_ct′ + α|V|)',sTable],
+['Jumlahkan bukti, pilih kelas','Peluang kata dijumlahkan (dalam bentuk log) bersama peluang awal kelas. Skor terbesar menang.','ĉ = argmax [log P(c) + Σ x_t log P(t | c)]',sSum],
+['Penghalus α mencegah nol','Tanpa α, satu kata asing membuat skor jadi nol. α kecil membuat model lebih bergantung pada data latih.','α > 0',sSmooth]]},
+bert:{n:'IndoBERT',s:[
+['Tambah token [CLS]','Teks bersih (tanpa stemming) diberi token khusus [CLS] di depan.',null,sBTok],
+['Self-attention membaca konteks','Tiap kata melihat semua kata lain. Garis tebal berarti perhatian besar, sehingga “air” di sini dipahami sebagai air banjir, bukan air mata.','Attention(Q,K,V) = softmax(QKᵀ / √d_k) V',sBAtt],
+['12 lapisan encoder','Seluruh kata diproses bersamaan, lapis demi lapis. Vektor [CLS] di ujung akhir merangkum makna kalimat.',null,sBStack],
+['Klasifikasi dengan softmax','Vektor [CLS] diubah menjadi probabilitas tiap kelas. Saat fine-tuning, seluruh bobot model ikut diperbarui.','p̂ = softmax(W h_[CLS] + b)',sBHead]]},
+skb:{n:'Skenario B',s:[
+['Teks asli punya kata kunci','Label jenis bencana berasal dari kata kunci pengumpulan data, yang ikut tertulis di teks.',null,sCTok],
+['Hapus nama bencana','Kata banjir, gempa, dan longsor beserta variannya dibuang. Penanda implisit (aspect term) tetap tertinggal.',null,sCRemove],
+['Siapa yang masih bisa menebak?','Penurunan F1-macro dari skenario A ke B menunjukkan seberapa besar model bergantung pada kata kunci.','F1-macro = (1/K) Σ F1_k',sCChart]]}
+};
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur='svm',st=0,playing=!reduce,timer=null;const DUR=6500;
+$('tabs').innerHTML=Object.keys(M).map(k=>`<button class="tab" role="tab" data-k="${k}">${M[k].n}</button>`).join('');
+function draw(){const m=M[cur],s=m.s[st];
+ $('stage').innerHTML=DEFS+s[3]();
+ $('stp').textContent=m.n+' · langkah '+(st+1)+' dari '+m.s.length;
+ $('ct').textContent=s[0];$('cd').textContent=s[1];
+ const f=$('cf');f.textContent=s[2]||'';f.style.display=s[2]?'inline-block':'none';
+ $('dots').innerHTML=m.s.map((_,i)=>`<button class="dot" data-i="${i}" aria-label="Langkah ${i+1}" ${i===st?'aria-current="true"':''}></button>`).join('');
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===cur)));
+ $('play').textContent=playing?'Jeda':'Putar';
+ const p=$('prog');p.className='';void p.offsetWidth;if(playing){p.style.setProperty('--dur',DUR+'ms');p.className='run'}
+}
+function go(n){const L=M[cur].s.length;st=(n+L)%L;draw();arm()}
+function arm(){clearTimeout(timer);if(playing)timer=setTimeout(()=>go(st+1),DUR)}
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){cur=b.dataset.k;st=0;draw();arm()}};
+$('prev').onclick=()=>{playing=false;go(st-1)};
+$('next').onclick=()=>{playing=false;go(st+1)};
+$('play').onclick=()=>{playing=!playing;draw();arm()};
+$('replay').onclick=()=>{draw();arm()};
+$('dots').onclick=e=>{const d=e.target.closest('.dot');if(d){playing=false;go(+d.dataset.i)}};
+$('mo').onclick=()=>{root.setAttribute('data-motion','on');playing=true;draw();arm()};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){playing=false;go(st+1)}if(e.key==='ArrowLeft'){playing=false;go(st-1)}});
+draw();arm();
+</script>
+</body>
+</html>
